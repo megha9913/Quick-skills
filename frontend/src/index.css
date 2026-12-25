@@ -1,0 +1,141 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Poppins:wght@600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --color-primary: 124 58 237;
+  --color-on-primary: 255 255 255;
+  --color-primary-hover: 109 40 217;
+  --color-on-primary-hover: 255 255 255;
+  --color-primary-accent: 124 58 237;
+  --color-on-primary-accent: 255 255 255;
+  --color-primary-container: 243 232 255;
+  --color-on-primary-container: 37 0 90;
+  --color-secondary: 243 232 255;
+  --color-on-secondary: 63 0 142;
+  --color-surface: 255 255 255;
+  --color-on-surface: 30 25 40;
+  --color-surface-nav: 255 255 255;
+  --color-on-surface-nav: 30 25 40;
+  --color-surface-subtle: 248 250 252;
+  --color-on-surface-subtle: 30 25 40;
+  --color-surface-container: 241 245 249;
+  --color-on-surface-container: 30 25 40;
+  --color-on-surface-variant: 74 68 85;
+  --color-outline: 98 91 109;
+  --color-outline-variant: 226 232 240;
+  --color-success: 0 110 45;
+  --color-on-success: 255 255 255;
+  --color-success-container: 220 252 231;
+  --color-on-success-container: 0 110 45;
+  --color-warning: 144 77 0;
+  --color-on-warning: 255 255 255;
+  --color-warning-container: 254 243 199;
+  --color-on-warning-container: 144 77 0;
+  --color-error: 186 26 26;
+  --color-error-container: 255 237 234;
+  --color-on-error: 255 255 255;
+  --color-on-error-container: 105 0 5;
+  --color-star: 250 204 21;
+  --color-on-star: 30 25 40;
+  color-scheme: light;
+}
+
+html.dark {
+  --color-primary: 124 58 237;
+  --color-on-primary: 255 255 255;
+  --color-primary-hover: 109 40 217;
+  --color-on-primary-hover: 255 255 255;
+  --color-primary-accent: 167 139 250;
+  --color-on-primary-accent: 18 18 18;
+  --color-primary-container: 46 16 101;
+  --color-on-primary-container: 221 214 254;
+  --color-secondary: 46 16 101;
+  --color-on-secondary: 221 214 254;
+  --color-surface: 32 32 36;
+  --color-on-surface: 248 250 252;
+  --color-surface-nav: 24 24 27;
+  --color-on-surface-nav: 245 245 245;
+  --color-surface-subtle: 18 18 18;
+  --color-on-surface-subtle: 245 245 245;
+  --color-surface-container: 39 39 42;
+  --color-on-surface-container: 245 245 245;
+  --color-on-surface-variant: 161 161 170;
+  --color-outline: 161 161 170;
+  --color-outline-variant: 53 53 59;
+  --color-success: 34 197 94;
+  --color-on-success: 5 46 22;
+  --color-success-container: 5 46 22;
+  --color-on-success-container: 134 239 172;
+  --color-warning: 245 158 11;
+  --color-on-warning: 69 26 3;
+  --color-warning-container: 69 26 3;
+  --color-on-warning-container: 252 211 77;
+  --color-error: 220 38 38;
+  --color-on-error: 255 255 255;
+  --color-error-container: 69 10 10;
+  --color-on-error-container: 252 165 165;
+  --color-star: 250 204 21;
+  --color-on-star: 18 18 18;
+  color-scheme: dark;
+}
+
+html {
+  min-width: 320px;
+  background: rgb(var(--color-surface-subtle));
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: rgb(var(--color-surface-subtle));
+  color: rgb(var(--color-on-surface));
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button, a {
+  transition: color 150ms ease-out, background-color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgb(var(--color-primary));
+  outline-offset: 2px;
+}
+
+html.dark input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.dark select,
+html.dark textarea {
+  background-color: rgb(var(--color-surface-container));
+  color: rgb(var(--color-on-surface));
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: rgb(var(--color-outline));
+}
+
+html.dark option {
+  background-color: rgb(var(--color-surface-container));
+  color: rgb(var(--color-on-surface));
+}
+
+html.dark .text-primary {
+  color: rgb(var(--color-primary-accent));
+}
+
+html.dark [class~='hover:text-primary']:hover {
+  color: rgb(var(--color-primary-accent));
+}

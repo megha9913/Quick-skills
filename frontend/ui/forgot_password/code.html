@@ -1,0 +1,162 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Forgot Password — QuickSkill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#6D28D9',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#F3E8FF',
+        'on-primary-container': '#25005A',
+        'secondary': '#F3E8FF',
+        'on-secondary': '#3F008E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E1928',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#1E1928',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#4A4455',
+        'outline': '#625B6D',
+        'outline-variant': '#E2E8F0',
+        'success': '#006E2D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003914',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <main class="min-h-[1024px] flex flex-col items-center justify-center p-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="w-full max-w-md flex flex-col gap-6">
+      <!-- Brand Header -->
+      <a href="../landing-page/LandingPage.html" class="flex items-center justify-center gap-3">
+        <span class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-primary text-on-primary shadow-sm">
+          <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+        </span>
+        <div class="flex flex-col">
+          <span class="font-headline text-headline-md text-on-surface leading-none" data-design-text-token="headline-md">QuickSkill</span>
+          <span class="font-label text-label-sm text-on-surface-variant mt-0.5" data-design-text-token="label-sm">Learn Together. Grow Together.</span>
+        </div>
+      </a>
+
+      <!-- Reset Password Card -->
+      <section class="bg-surface rounded-lg border border-outline-variant p-8 shadow-sm flex flex-col gap-6">
+        <div class="flex flex-col gap-1 text-center">
+          <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Reset your password</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Enter your university email and we will send you a reset link.</p>
+        </div>
+
+        <form id="reset-form" onsubmit="handleReset(event)" class="flex flex-col gap-4">
+          <label class="flex flex-col gap-1.5">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">University Email</span>
+            <input id="reset-email" type="email" required placeholder="alex.rivera@stanford.edu" class="w-full rounded border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none">
+          </label>
+
+          <button type="submit" class="mt-2 w-full inline-flex items-center justify-center px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">
+            Send Reset Link
+          </button>
+        </form>
+
+        <div id="reset-success" class="hidden p-4 rounded-md bg-success-container text-on-success-container flex-col gap-1 text-center">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Reset link sent</span>
+          <p class="font-body text-body-sm" data-design-text-token="body-sm">Check your university inbox for instructions to set a new password.</p>
+        </div>
+
+        <a href="../login/Login.html" class="inline-flex items-center justify-center gap-1.5 font-label text-label-md text-primary hover:underline" data-design-text-token="label-md">
+          <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          Back to Log In
+        </a>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function handleReset(e) {
+      e.preventDefault();
+      document.getElementById('reset-form').classList.add('hidden');
+      const s = document.getElementById('reset-success');
+      s.classList.remove('hidden');
+      s.classList.add('flex');
+    }
+  </script>
+
+
+</body></html>

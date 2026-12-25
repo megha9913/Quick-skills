@@ -1,0 +1,341 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — QuickSkill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#6D28D9',
+        'on-primary-hover': '#FFFFFF',
+        'primary-accent': '#A78BFA',
+        'on-primary-accent': '#121212',
+        'primary-container': '#2E1065',
+        'on-primary-container': '#DDD6FE',
+        'secondary': '#2E1065',
+        'on-secondary': '#DDD6FE',
+        'surface': '#202024',
+        'on-surface': '#F5F5F5',
+        'surface-nav': '#18181B',
+        'on-surface-nav': '#F5F5F5',
+        'surface-subtle': '#121212',
+        'on-surface-subtle': '#F5F5F5',
+        'surface-container': '#27272A',
+        'on-surface-container': '#F5F5F5',
+        'on-surface-variant': '#A1A1AA',
+        'outline': '#A1A1AA',
+        'outline-variant': '#35353B',
+        'star': '#FACC15',
+        'on-star': '#121212',
+        'success': '#22C55E',
+        'on-success': '#052E16',
+        'success-container': '#052E16',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#451A03',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FCD34D',
+        'error': '#DC2626',
+        'on-error': '#FFFFFF',
+        'error-container': '#450A0A',
+        'on-error-container': '#FCA5A5',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Navigation Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 min-h-[1024px] bg-surface-nav border-r border-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary shadow-sm">
+              <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">QuickSkill</span>
+              <span class="font-label text-label-sm text-on-surface-variant mt-0.5" data-design-text-token="label-sm">Learn Together.</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close navigation" onclick="toggleSidebar()">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="compass" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Students</span>
+          </a>
+          <a href="../my-profile/MyProfile.html#skills" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Skills</span>
+          </a>
+          <a href="../exchange-requests/ExchangeRequests.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="inbox" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Exchange Requests</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+          <a href="../exchange-requests/ExchangeRequests.html#accepted" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="repeat" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Exchanges</span>
+          </a>
+          <a href="../messages-chat/Messages.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Messages</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../learning-sessions/LearningSessions.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Learning Sessions</span>
+          </a>
+          <a href="../favorites/Favorites.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="bookmark" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Favorites</span>
+          </a>
+          <a href="../notifications/Notifications.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="bell" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Notifications</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="../my-profile/MyProfile.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="user" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Profile</span>
+          </a>
+          <a href="../settings/Settings.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-secondary text-on-secondary transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-3 p-2 rounded hover:bg-surface-container transition-colors duration-state-change">
+          <div class="relative shrink-0">
+            <img src="images/image_1.png" alt="Alex Rivera" class="w-10 h-10 rounded-full object-cover border border-outline-variant">
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Alex Rivera</p>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Stanford University</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-surface-nav border-b border-outline-variant px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" class="lg:hidden p-2 rounded border border-outline-variant text-on-surface hover:bg-surface-container" aria-label="Open navigation" onclick="toggleSidebar()">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Settings</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="../explore-students/ExploreStudents.html" aria-label="Search students" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:border-primary-accent hover:text-primary-accent transition-colors duration-state-change">
+            <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <a href="../notifications/Notifications.html" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:border-primary-accent hover:text-primary-accent transition-colors duration-state-change">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+          </a>
+          <a href="../my-profile/MyProfile.html" class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-surface-container border border-outline-variant hover:border-primary-accent transition-colors duration-state-change">
+            <img src="images/image_1.png" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Alex</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-4xl w-full mx-auto flex flex-col gap-6">
+        <!-- Account Settings -->
+        <section class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-5">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Account &amp; Profile Settings</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Update your student email and campus affiliation.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">University Email</span>
+              <input type="email" value="alex.rivera@stanford.edu" class="rounded border border-outline-variant bg-surface-container px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Time Zone</span>
+              <select class="rounded border border-outline-variant bg-surface-container px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option>Pacific Time (PST)</option>
+                <option>Eastern Time (EST)</option>
+                <option>Central Time (CST)</option>
+              </select>
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="showSaved()" class="px-5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg" data-design-text-token="label-lg">Save Account</button>
+          </div>
+        </section>
+
+        <!-- Password Change -->
+        <section class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-5">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Change Password</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Keep your account secure with a strong password.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Current Password</span>
+              <input type="password" placeholder="••••••••" class="rounded border border-outline-variant bg-surface-container px-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">New Password</span>
+              <input type="password" placeholder="••••••••" class="rounded border border-outline-variant bg-surface-container px-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+            <label class="flex flex-col gap-1.5">
+              <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Confirm New</span>
+              <input type="password" placeholder="••••••••" class="rounded border border-outline-variant bg-surface-container px-3.5 py-2 font-body text-body-md text-on-surface placeholder:text-outline focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="showSaved()" class="px-5 py-2 rounded bg-secondary text-on-secondary hover:bg-primary hover:text-on-primary font-label text-label-lg" data-design-text-token="label-lg">Update Password</button>
+          </div>
+        </section>
+
+        <!-- Notification & Privacy Preferences -->
+        <section class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-4">
+          <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Notifications &amp; Privacy</h2>
+          <label class="flex items-center justify-between gap-4 py-2 border-b border-outline-variant cursor-pointer">
+            <div>
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Exchange Request Alerts</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Receive email and in-app alerts when a student proposes a skill swap.</p>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container text-primary focus:ring-primary border-outline-variant">
+          </label>
+          <label class="flex items-center justify-between gap-4 py-2 border-b border-outline-variant cursor-pointer">
+            <div>
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Session Reminders</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Notify me 30 minutes before a scheduled learning session.</p>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container text-primary focus:ring-primary border-outline-variant">
+          </label>
+          <label class="flex items-center justify-between gap-4 py-2 cursor-pointer">
+            <div>
+              <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Show Online Status</p>
+              <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Let matched peers see when you are active in Messages.</p>
+            </div>
+            <input type="checkbox" checked class="w-5 h-5 rounded bg-surface-container text-primary focus:ring-primary border-outline-variant">
+          </label>
+        </section>
+
+        <!-- Logout -->
+        <section class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex items-center justify-between gap-4">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Sign Out</h2>
+            <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Log out of your QuickSkill student session on this device.</p>
+          </div>
+          <a href="../login/Login.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-error-container text-on-error-container hover:bg-error hover:text-on-error transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">
+            <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
+            Logout
+          </a>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Saved Toast -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-6 right-6 z-50 hidden items-center gap-3 px-4 py-3 rounded-md bg-surface-container text-on-surface border border-outline-variant shadow-lg">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-primary-accent" aria-hidden="true"></i>
+    <span class="font-label text-label-md" data-design-text-token="label-md">Settings saved.</span>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function showSaved() {
+      const t = document.getElementById('toast');
+      t.classList.remove('hidden'); t.classList.add('flex');
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 2500);
+    }
+  </script>
+
+
+</body></html>

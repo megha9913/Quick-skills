@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#7C3AED" />
+    <meta name="description" content="QuickSkill peer-to-peer skill exchange platform" />
+    <title>QuickSkill - Learn Together</title>
+    <script>
+      ;(() => {
+        try {
+          const userId = localStorage.getItem('quickskills:last-user-id')
+          const accountTheme = userId
+            ? localStorage.getItem(`quickskills:theme:${userId}`)
+            : null
+          const storedTheme =
+            accountTheme === 'light' || accountTheme === 'dark'
+              ? accountTheme
+              : localStorage.getItem('quickskills:theme:last')
+          const theme =
+            storedTheme === 'light' || storedTheme === 'dark'
+              ? storedTheme
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          document.documentElement.classList.toggle('dark', theme === 'dark')
+          document.documentElement.style.colorScheme = theme
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#18181B' : '#7C3AED')
+        } catch {
+          document.documentElement.style.colorScheme = 'light'
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

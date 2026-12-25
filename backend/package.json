@@ -1,0 +1,45 @@
+{
+  "name": "quickskill-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node --test test/exchangeRequestApi.test.js",
+    "test:auth": "node --test test/authApi.test.js",
+    "test:phase6": "node --test test/exchangeApi.test.js",
+    "test:phase7": "node --test test/messageApi.test.js",
+    "test:phase8": "node --test test/sessionApi.test.js",
+    "test:phase9": "node --test test/phase9Api.test.js",
+    "test:phase10": "node --test test/reviewApi.test.js",
+    "test:profile": "node --test test/profilePhotoApi.test.js",
+    "test:call": "node --test test/callApi.test.js",
+    "test:isolation": "node --test test/accountIsolationApi.test.js",
+    "test:jest": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-validator": "^7.3.2",
+    "jsonwebtoken": "^9.0.3",
+    "livekit-server-sdk": "^2.21.0",
+    "mongoose": "^9.13.4",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.8",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "socket.io-client": "^4.8.1",
+    "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/test/**/*.jest.test.js"
+    ]
+  }
+}

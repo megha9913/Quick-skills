@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QuickSkill — Learn Together. Grow Together.</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#6D28D9',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#F3E8FF',
+        'on-primary-container': '#25005A',
+        'secondary': '#F3E8FF',
+        'on-secondary': '#3F008E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E1928',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#1E1928',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#4A4455',
+        'outline': '#625B6D',
+        'outline-variant': '#E2E8F0',
+        'success': '#006E2D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003914',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Top Site Navigation -->
+    <header class="sticky top-0 z-30 bg-surface border-b border-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+        <a href="../landing-page/LandingPage.html" class="flex items-center gap-3">
+          <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary shadow-sm">
+            <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <div class="flex flex-col">
+            <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">QuickSkill</span>
+            <span class="font-label text-label-sm text-on-surface-variant mt-0.5" data-design-text-token="label-sm">Learn Together. Grow Together.</span>
+          </div>
+        </a>
+
+        <nav aria-label="Site navigation" class="hidden md:flex items-center gap-6">
+          <a href="#how-it-works" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">How It Works</a>
+          <a href="#categories" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Explore Skills</a>
+          <a href="#benefits" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Benefits</a>
+          <a href="#testimonials" class="font-label text-label-lg text-on-surface-variant hover:text-primary transition-colors duration-state-change" data-design-text-token="label-lg">Testimonials</a>
+        </nav>
+
+        <div class="flex items-center gap-3">
+          <a href="../login/Login.html" class="px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Log In</a>
+          <a href="../signup/Signup.html" class="px-5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col">
+      <!-- Hero Section -->
+      <section class="bg-surface border-b border-outline-variant">
+        <div class="max-w-7xl mx-auto px-6 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-6">
+            <span class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-secondary text-on-secondary font-label text-label-md" data-design-text-token="label-md">
+              <i data-lucide="sparkles" class="w-4 h-4" aria-hidden="true"></i>
+              100% Free Student Skill Exchange
+            </span>
+            <h1 class="font-headline text-display-lg-mobile md:text-display-lg text-on-surface text-balance" data-design-text-token="display-lg">
+              Learn a Skill. Teach a Skill. Grow Together.
+            </h1>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              QuickSkill connects college and university students to trade knowledge directly. Teach Python, design, or a language you already know—and learn something new from a peer in return, with zero money involved.
+            </p>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <a href="../signup/Signup.html" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-primary text-on-primary hover:bg-primary-hover transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">
+                Get Started
+                <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+              </a>
+              <a href="../explore-students/ExploreStudents.html" class="inline-flex items-center gap-2 px-6 py-3 rounded bg-secondary text-on-secondary hover:bg-primary-container transition-colors duration-state-change font-label text-label-lg" data-design-text-token="label-lg">
+                Explore Skills
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div class="rounded-xl border border-outline-variant bg-surface-subtle p-3 shadow-sm">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBE5ZL-CzKttebtTx4-E1hbRXhLMREs6H5aebfshLGQUcbx22ab21ZZ3Iw4Xr6G8hDpEE93tISH1XtcMyefRQaQAJrR0Rx3oUhllstVA-ts_O3rn-r4RyQz46c9PZUVwoVZfLCmmfa-2OyMsXU_am0tHCocn6A44Vj6tENlCDf3R1GJi9LM469bow_8ehxcohdwMDDg5-9MQxO_Bna9qhuzp3nL1E7g9Gmr2uZuD4rHgkIRkai8kIOZ-64LuA" alt="University students collaborating on a laptop and sketchbook" class="w-full h-80 lg:h-96 object-cover rounded-lg">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- How It Works -->
+      <section id="how-it-works" class="max-w-7xl mx-auto px-6 py-16 w-full flex flex-col gap-10">
+        <div class="flex flex-col gap-2 max-w-2xl">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">How It Works</h2>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Start exchanging skills with verified students in three simple steps.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary">
+              <i data-lucide="user-plus" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Create your profile</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Sign up with your university email, add your college and availability, and introduce yourself to the campus community.</p>
+          </article>
+
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary">
+              <i data-lucide="list-checks" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Add skills to teach &amp; learn</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">List the skills you feel confident sharing alongside the topics you want to pick up from fellow students.</p>
+          </article>
+
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-4 h-full">
+            <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary">
+              <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <h3 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Match &amp; exchange skills</h3>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">Discover compatible peers, send a free exchange request, chat to set a time, and learn together over video or in person.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Featured Skill Categories -->
+      <section id="categories" class="bg-surface border-y border-outline-variant">
+        <div class="max-w-7xl mx-auto px-6 py-16 flex flex-col gap-8">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div class="flex flex-col gap-2">
+              <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Featured Skill Categories</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Explore popular topics students are teaching and learning right now.</p>
+            </div>
+            <a href="../explore-students/ExploreStudents.html" class="inline-flex items-center gap-1.5 font-label text-label-lg text-primary hover:underline" data-design-text-token="label-lg">
+              Browse all students
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="code-2" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Programming &amp; Data</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Python, React, SQL, Data Structures</p>
+              </div>
+            </a>
+
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="pen-tool" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">UI/UX &amp; Visual Design</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Figma, Wireframing, Illustration</p>
+              </div>
+            </a>
+
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="languages" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Languages &amp; Culture</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Spanish, Mandarin, French, ASL</p>
+              </div>
+            </a>
+
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="mic" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Speaking &amp; Writing</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Public Speaking, Debate, Essays</p>
+              </div>
+            </a>
+
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="video" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Video &amp; Audio</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Premiere Pro, Podcasting, Mixing</p>
+              </div>
+            </a>
+
+            <a href="../explore-students/ExploreStudents.html" class="p-5 rounded-lg bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change flex items-center gap-4">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-md bg-secondary text-on-secondary shrink-0">
+                <i data-lucide="bar-chart-3" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Analytics &amp; Research</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tableau, Excel, Statistics</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Benefits & Testimonials -->
+      <section id="benefits" class="max-w-7xl mx-auto px-6 py-16 w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <h2 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Why Peer-to-Peer Learning Works</h2>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Learning from another student removes awkward classroom pressure and turns studying into a collaborative friendship.
+          </p>
+          <ul class="flex flex-col gap-4 pt-2">
+            <li class="flex items-start gap-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary text-on-secondary shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Completely Free, Always</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">No subscriptions, no hourly fees—just mutual knowledge sharing.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary text-on-secondary shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Smart Skill Matching</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Find students whose teaching strengths match what you want to learn.</p>
+              </div>
+            </li>
+            <li class="flex items-start gap-3">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-secondary text-on-secondary shrink-0 mt-0.5">
+                <i data-lucide="check" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+              <div>
+                <h3 class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Build Your Campus Network</h3>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Meet motivated peers across majors and universities.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <div id="testimonials" class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4">
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+              &#34;I traded four Figma Auto-Layout sessions for Python pandas help. It felt way more practical than watching long video lectures alone.&#34;
+            </p>
+            <div class="flex items-center gap-3 pt-2 border-t border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_0hpaW4UrJUdQDvWwaYGPOgFqlmFUSigDIrwgEUKtvgD4-gWcHeRBbetq5LmHUCgDUOzipBMt1ukYNYoTPj3ju-NydjpCBqXrYPMyObB6xPPAhvYs4e4Nicc9D3Bk6oun2umqRBa5ndh5zfBu-AEaC46f9pcU8_zezr7_9BZDkKYOEQnOGs6WVtohZO2k5zsAOMQ5VzZLrKmd2WmvKykJY5pRJUYyEm2lgotV8C1BZ_Ejncg" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover">
+              <div>
+                <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Maya Lin</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">UC Berkeley • Design</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col justify-between gap-4">
+            <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">
+              &#34;Coaching Alex on presentation delivery while learning React hooks in return was the highlight of my semester.&#34;
+            </p>
+            <div class="flex items-center gap-3 pt-2 border-t border-outline-variant">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTZktBmp_F0gwH2l3CSGkZ7u75LS1eFW8p64Qkjj-Y95fXh0lTioo5hiVzEKOmpe327OO5SADR5yET1Bi1NV1A-bpKQcut6mKije96FdO0JE2T6bLJ0sh6u4H5HXG-OFLyFgCZAkkXHxUxwXr91JOBZX1Wyttzm8cRwidtVnYNJVYVEkDZ8iN-KXqwJX7SDpfEFOY150qiTFzxbwRIQaRlGHWs0wZdtDy4VbWOh7oscmqrSg4" alt="Liam Patel" class="w-10 h-10 rounded-full object-cover">
+              <div>
+                <p class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Liam Patel</p>
+                <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Georgia Tech • Business</p>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-surface border-t border-outline-variant">
+      <div class="max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary text-on-primary">
+            <i data-lucide="arrow-left-right" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">QuickSkill</span>
+          <span class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">• Learn Together. Grow Together.</span>
+        </div>
+        <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-6">
+          <a href="#how-it-works" class="font-body text-body-sm text-on-surface-variant hover:text-primary" data-design-text-token="body-sm">About</a>
+          <a href="#contact" class="font-body text-body-sm text-on-surface-variant hover:text-primary" data-design-text-token="body-sm">Contact</a>
+          <a href="#privacy" class="font-body text-body-sm text-on-surface-variant hover:text-primary" data-design-text-token="body-sm">Privacy Policy</a>
+          <a href="#terms" class="font-body text-body-sm text-on-surface-variant hover:text-primary" data-design-text-token="body-sm">Terms</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

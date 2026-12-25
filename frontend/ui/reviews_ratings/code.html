@@ -1,0 +1,337 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reviews &amp; Ratings — QuickSkill</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#7C3AED',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#6D28D9',
+        'on-primary-hover': '#FFFFFF',
+        'primary-container': '#F3E8FF',
+        'on-primary-container': '#25005A',
+        'secondary': '#F3E8FF',
+        'on-secondary': '#3F008E',
+        'surface': '#FFFFFF',
+        'on-surface': '#1E1928',
+        'surface-subtle': '#F8FAFC',
+        'on-surface-subtle': '#1E1928',
+        'surface-container': '#F1F5F9',
+        'on-surface-variant': '#4A4455',
+        'outline': '#625B6D',
+        'outline-variant': '#E2E8F0',
+        'success': '#006E2D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#003914',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFEDEA',
+        'on-error-container': '#690005',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Poppins"', 'sans-serif'],
+        'headline': ['"Poppins"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500&amp;family=Poppins:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-surface-subtle text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- Persistent Navigation Sidebar -->
+    <aside id="app-sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 min-h-[1024px] bg-surface border-r border-outline-variant flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-surface-enter ease-surface-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-6 p-5">
+        <div class="flex items-center justify-between">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-primary text-on-primary shadow-sm">
+              <i data-lucide="arrow-left-right" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <div class="flex flex-col">
+              <span class="font-headline text-headline-sm text-on-surface leading-none" data-design-text-token="headline-sm">QuickSkill</span>
+              <span class="font-label text-label-sm text-on-surface-variant mt-0.5" data-design-text-token="label-sm">Learn Together.</span>
+            </div>
+          </a>
+          <button type="button" class="lg:hidden p-1.5 rounded text-on-surface-variant hover:bg-surface-container" aria-label="Close navigation" onclick="toggleSidebar()">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="flex flex-col gap-1">
+          <a href="../student-dashboard/StudentDashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Dashboard</span>
+          </a>
+          <a href="../explore-students/ExploreStudents.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="compass" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Explore Students</span>
+          </a>
+          <a href="../my-profile/MyProfile.html#skills" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="sparkles" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Skills</span>
+          </a>
+          <a href="../exchange-requests/ExchangeRequests.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="inbox" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Exchange Requests</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </a>
+          <a href="../exchange-requests/ExchangeRequests.html#accepted" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="repeat" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Exchanges</span>
+          </a>
+          <a href="../messages-chat/Messages.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="message-square" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Messages</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-primary text-on-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </a>
+          <a href="../learning-sessions/LearningSessions.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="calendar" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Learning Sessions</span>
+          </a>
+          <a href="../favorites/Favorites.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="bookmark" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Favorites</span>
+          </a>
+          <a href="../notifications/Notifications.html" class="flex items-center justify-between px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <span class="flex items-center gap-3">
+              <i data-lucide="bell" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">Notifications</span>
+            </span>
+            <span class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">4</span>
+          </a>
+          <a href="../my-profile/MyProfile.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-secondary text-on-secondary transition-colors duration-state-change">
+            <i data-lucide="user" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">My Profile</span>
+          </a>
+          <a href="../settings/Settings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors duration-state-change">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-4 border-t border-outline-variant">
+        <a href="../my-profile/MyProfile.html" class="flex items-center gap-3 p-2 rounded hover:bg-surface-container transition-colors duration-state-change">
+          <div class="relative shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaikIk7aWjhtNvVe70dbJhqHOz-VJqf8RPKAFa-aJSwoiP2pPgd2T5Ex0LMjQxWFg530aD2cwSrRAkbH9bv8ztlXH_Nb91GGxRRUav3HcmPnhWuBvEZvvCr-0ILxOqtOv0qDVPfpCALTHqu2x1vQrtlh6hL45zC0GDLGO96NwDFKu_egA3NJ9inAPwHKfCsIwHm43zCS5NGu4gXxQvubA4XQFhYe6-nV_ZseGsVuMAXNY344s" alt="Alex Rivera" class="w-10 h-10 rounded-full object-cover border border-outline-variant">
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-success ring-2 ring-surface" aria-label="Online"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-label text-label-lg text-on-surface truncate" data-design-text-token="label-lg">Alex Rivera</p>
+            <p class="font-body text-body-sm text-on-surface-variant truncate" data-design-text-token="body-sm">Stanford University</p>
+          </div>
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 bg-surface border-b border-outline-variant px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button type="button" class="lg:hidden p-2 rounded border border-outline-variant text-on-surface hover:bg-surface-container" aria-label="Open navigation" onclick="toggleSidebar()">
+            <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Reviews &amp; Ratings</h1>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="../explore-students/ExploreStudents.html" aria-label="Search students" class="inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors duration-state-change">
+            <i data-lucide="search" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <a href="../notifications/Notifications.html" aria-label="Notifications" class="relative inline-flex items-center justify-center w-10 h-10 rounded bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container hover:text-primary transition-colors duration-state-change">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary"></span>
+          </a>
+          <a href="../my-profile/MyProfile.html" class="hidden sm:inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-surface-subtle border border-outline-variant hover:border-primary transition-colors duration-state-change">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCaikIk7aWjhtNvVe70dbJhqHOz-VJqf8RPKAFa-aJSwoiP2pPgd2T5Ex0LMjQxWFg530aD2cwSrRAkbH9bv8ztlXH_Nb91GGxRRUav3HcmPnhWuBvEZvvCr-0ILxOqtOv0qDVPfpCALTHqu2x1vQrtlh6hL45zC0GDLGO96NwDFKu_egA3NJ9inAPwHKfCsIwHm43zCS5NGu4gXxQvubA4XQFhYe6-nV_ZseGsVuMAXNY344s" alt="Alex Rivera" class="w-7 h-7 rounded-full object-cover">
+            <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Alex</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 p-6 lg:p-8 max-w-5xl w-full mx-auto flex flex-col gap-6">
+        <!-- Rating Summary & Write Review CTA -->
+        <section class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div class="flex items-center gap-5">
+            <div class="px-5 py-4 rounded-lg bg-secondary text-on-secondary text-center">
+              <p class="font-headline text-headline-lg tabular-nums" data-design-text-token="headline-lg">4.9</p>
+              <p class="font-label text-label-sm" data-design-text-token="label-sm">out of 5.0</p>
+            </div>
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Peer Feedback Summary</h2>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Based on 6 completed skill exchanges</p>
+            </div>
+          </div>
+          <button type="button" onclick="openReviewModal()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg self-start sm:self-center" data-design-text-token="label-lg">
+            <i data-lucide="star" class="w-4 h-4" aria-hidden="true"></i>
+            Write a Review
+          </button>
+        </section>
+
+        <!-- Reviews List -->
+        <section class="flex flex-col gap-4">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Feedback from Peers</h2>
+
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB_0hpaW4UrJUdQDvWwaYGPOgFqlmFUSigDIrwgEUKtvgD4-gWcHeRBbetq5LmHUCgDUOzipBMt1ukYNYoTPj3ju-NydjpCBqXrYPMyObB6xPPAhvYs4e4Nicc9D3Bk6oun2umqRBa5ndh5zfBu-AEaC46f9pcU8_zezr7_9BZDkKYOEQnOGs6WVtohZO2k5zsAOMQ5VzZLrKmd2WmvKykJY5pRJUYyEm2lgotV8C1BZ_Ejncg" alt="Maya Lin" class="w-10 h-10 rounded-full object-cover border border-outline-variant">
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Maya Lin</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">UC Berkeley • Python ↔ Figma</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5.0 ★</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              &#34;Alex explained Python list comprehensions and pandas dataframes so clearly. Patient, well-prepared, and super collaborative.&#34;
+            </p>
+            <span class="font-mono text-mono-sm text-outline tabular-nums" data-design-text-token="mono-sm">Nov 28, 2026</span>
+          </article>
+
+          <article class="bg-surface rounded-lg border border-outline-variant p-6 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrCTZktBmp_F0gwH2l3CSGkZ7u75LS1eFW8p64Qkjj-Y95fXh0lTioo5hiVzEKOmpe327OO5SADR5yET1Bi1NV1A-bpKQcut6mKije96FdO0JE2T6bLJ0sh6u4H5HXG-OFLyFgCZAkkXHxUxwXr91JOBZX1Wyttzm8cRwidtVnYNJVYVEkDZ8iN-KXqwJX7SDpfEFOY150qiTFzxbwRIQaRlGHWs0wZdtDy4VbWOh7oscmqrSg4" alt="Liam Patel" class="w-10 h-10 rounded-full object-cover border border-outline-variant">
+                <div>
+                  <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Liam Patel</h3>
+                  <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Georgia Tech • React ↔ Public Speaking</p>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">5.0 ★</span>
+            </div>
+            <p class="font-body text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+              &#34;Great peer exchange! Alex walked me through React state management step by step and gave thoughtful feedback on my pitch.&#34;
+            </p>
+            <span class="font-mono text-mono-sm text-outline tabular-nums" data-design-text-token="mono-sm">Nov 19, 2026</span>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Write Review Modal -->
+  <div id="review-modal" role="dialog" aria-modal="true" aria-labelledby="rev-title" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/50 p-4">
+    <div class="bg-surface rounded-lg border border-outline-variant shadow-xl max-w-md w-full p-6 flex flex-col gap-5">
+      <div class="flex items-center justify-between">
+        <h2 id="rev-title" class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Write a Peer Review</h2>
+        <button type="button" onclick="closeReviewModal()" aria-label="Close modal" class="p-1.5 rounded text-on-surface-variant hover:bg-surface-container">
+          <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="flex flex-col gap-4">
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Completed Exchange</span>
+          <select class="rounded border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            <option>Sofia Alvarez (Spanish ↔ Data Structures)</option>
+            <option>Maya Lin (Figma ↔ Python)</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Rating</span>
+          <select class="rounded border border-outline-variant bg-surface px-3.5 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            <option>5.0 — Excellent</option>
+            <option>4.0 — Good</option>
+            <option>3.0 — Average</option>
+          </select>
+        </label>
+        <label class="flex flex-col gap-1.5">
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Your Review</span>
+          <textarea rows="3" placeholder="Share what you learned and how the exchange went..." class="rounded border border-outline-variant bg-surface px-3.5 py-2 font-body text-body-md text-on-surface focus:border-primary focus-visible:ring-2 focus-visible:ring-primary focus:outline-none"></textarea>
+        </label>
+      </div>
+      <div class="flex items-center justify-end gap-3">
+        <button type="button" onclick="closeReviewModal()" class="px-4 py-2 rounded bg-surface border border-outline-variant text-on-surface hover:bg-surface-container font-label text-label-lg" data-design-text-token="label-lg">Cancel</button>
+        <button type="button" onclick="closeReviewModal()" class="px-5 py-2 rounded bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg" data-design-text-token="label-lg">Publish Review</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function openReviewModal() {
+      const m = document.getElementById('review-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeReviewModal() {
+      const m = document.getElementById('review-modal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+  </script>
+
+
+</body></html>
