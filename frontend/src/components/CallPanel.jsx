@@ -12,18 +12,24 @@ import {
   RoomEvent,
   Track,
 } from 'livekit-client'
+import Avatar from './Avatar'
 import {
   acceptCall,
   createCallToken,
   endCall,
   markCallFailed,
-  markCallMissed,
   rejectCall,
 } from '../services/callService'
 import { createSessionCallToken } from '../services/sessionService'
 import { getApiErrorMessage } from '../services/apiClient'
 
-const FINAL_CALL_STATES = new Set(['rejected', 'missed', 'failed', 'ended'])
+const FINAL_CALL_STATES = new Set([
+  'rejected',
+  'cancelled',
+  'missed',
+  'failed',
+  'ended',
+])
 const MAX_CONNECTION_ATTEMPTS = 3
 const RETRY_DELAY_MS = 1500
 
@@ -36,7 +42,6 @@ export default function CallPanel({
   session,
 }) {
   const roomRef = useRef(null)
-  const ringTimerRef = useRef(null)
   const retryTimerRef = useRef(null)
   const connectionInProgressRef = useRef(false)
   const connectToRoomRef = useRef(null)
@@ -200,32 +205,6 @@ export default function CallPanel({
   }, [connectToRoom, isSessionCall, session?.id])
 
   useEffect(() => {
-    if (isSessionCall || call.status !== 'ringing') return
-
-    const expiresAt = new Date(call.ringExpiresAt).getTime()
-    const remaining = Math.max(0, expiresAt - Date.now())
-    ringTimerRef.current = window.setTimeout(async () => {
-      if (!isCaller) return
-      try {
-        const missedCall = await markCallMissed(call.id)
-        setCallStatus(missedCall.status)
-        onCallUpdate(missedCall)
-      } catch {
-        setCallStatus('missed')
-      }
-    }, remaining)
-
-    return () => window.clearTimeout(ringTimerRef.current)
-  }, [
-    call.id,
-    call.ringExpiresAt,
-    call.status,
-    isCaller,
-    isSessionCall,
-    onCallUpdate,
-  ])
-
-  useEffect(() => {
     if (isSessionCall) return undefined
 
     const handleCallEvent = (event) => {
@@ -255,7 +234,6 @@ export default function CallPanel({
   ])
 
   useEffect(() => () => {
-    window.clearTimeout(ringTimerRef.current)
     cleanupRoom()
   }, [cleanupRoom])
 
@@ -356,13 +334,13 @@ export default function CallPanel({
       <section
         role="dialog"
         aria-modal="true"
-        aria-label={`${call.type} call with ${partner?.name || 'exchange partner'}`}
+        aria-label={`${call.type === 'video' ? 'video' : 'audio'} call with ${partner?.name || 'exchange partner'}`}
         className="w-full max-w-3xl overflow-hidden rounded-xl bg-slate-950 text-white shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-widest text-violet-300">
-              {call.type} call
+              {call.type === 'video' ? 'Video' : 'Audio'} call
             </p>
             <h2 className="mt-1 text-lg font-semibold">{partner?.name || 'Exchange partner'}</h2>
           </div>
@@ -383,9 +361,11 @@ export default function CallPanel({
           ) : (
             <div className="grid min-h-[320px] place-items-center p-8 text-center">
               <div>
-                <div className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-violet-600 text-2xl font-bold">
-                  {getInitials(partner?.name)}
-                </div>
+                <Avatar
+                  name={partner?.name}
+                  profileImage={partner?.profileImage}
+                  className="mx-auto h-20 w-20 text-2xl"
+                />
                 <p className="mt-4 text-lg font-semibold">{getCallStatusLabel(callStatus)}</p>
                 <p className="mt-2 text-sm text-white/60">
                   {getCallStatusDescription(
@@ -537,15 +517,6 @@ function ControlButton({ active, label, onClick, icon, disabled }) {
   )
 }
 
-function getInitials(name) {
-  return (name || 'Q')
-    .split(' ')
-    .map((part) => part[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-}
-
 function getCallStatusLabel(status) {
   return {
     ringing: 'Ringing...',
@@ -553,6 +524,7 @@ function getCallStatusLabel(status) {
     reconnecting: 'Reconnecting...',
     connected: 'Connected',
     rejected: 'Call rejected',
+    cancelled: 'Call cancelled',
     missed: 'Call missed',
     failed: 'Call failed',
     ended: 'Call ended',
@@ -578,6 +550,7 @@ function getCallStatusDescription(
       : 'Waiting for your exchange partner to join.'
   }
   if (status === 'rejected') return 'Your exchange partner declined the call.'
+  if (status === 'cancelled') return 'The caller cancelled the call.'
   if (status === 'missed') return 'The call was not answered.'
   if (status === 'failed') return 'The call could not be connected.'
   if (status === 'ended') return 'The call has ended.'

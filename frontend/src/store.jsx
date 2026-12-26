@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { AppStateContext } from './storeContext'
 import { useAuth } from './useAuth'
 import {
@@ -9,6 +17,8 @@ import {
 import { getNotifications } from './services/notificationService'
 import { getApiErrorMessage } from './services/apiClient'
 import { createRealtimeConnection } from './services/realtimeService'
+
+const CallPanel = lazy(() => import('./components/CallPanel'))
 
 export function AppStateProvider({ children }) {
   const { isAuthenticated, isLoading, user } = useAuth()
@@ -21,6 +31,7 @@ export function AppStateProvider({ children }) {
   const [notificationsLoading, setNotificationsLoading] = useState(true)
   const [notificationsError, setNotificationsError] = useState('')
   const [realtimeError, setRealtimeError] = useState('')
+  const [incomingCall, setIncomingCall] = useState(null)
   const currentUserIdRef = useRef(user?.id)
 
   useLayoutEffect(() => {
@@ -145,6 +156,18 @@ export function AppStateProvider({ children }) {
     }
     const handleCall = (call) => {
       if (currentUserIdRef.current !== socketUserId) return
+
+      setIncomingCall((current) => {
+        if (call.receiver?.id === socketUserId && call.status === 'ringing') {
+          return current && current.id !== call.id ? current : call
+        }
+        if (current?.id !== call.id) return current
+        if (call.status === 'cancelled' || call.status === 'missed') {
+          return null
+        }
+        return call
+      })
+
       window.dispatchEvent(
         new CustomEvent('quickskills:call', { detail: call }),
       )
@@ -157,9 +180,11 @@ export function AppStateProvider({ children }) {
     socket.on('call:incoming', handleCall)
     socket.on('call:accepted', handleCall)
     socket.on('call:rejected', handleCall)
+    socket.on('call:cancelled', handleCall)
     socket.on('call:missed', handleCall)
     socket.on('call:failed', handleCall)
     socket.on('call:ended', handleCall)
+    socket.connect()
 
     return () => {
       socket.off('connect', handleConnect)
@@ -169,6 +194,7 @@ export function AppStateProvider({ children }) {
       socket.off('call:incoming', handleCall)
       socket.off('call:accepted', handleCall)
       socket.off('call:rejected', handleCall)
+      socket.off('call:cancelled', handleCall)
       socket.off('call:missed', handleCall)
       socket.off('call:failed', handleCall)
       socket.off('call:ended', handleCall)
@@ -255,5 +281,30 @@ export function AppStateProvider({ children }) {
     markAllReadLocally: () => setUnreadCount(0),
   }
 
-  return <AppStateContext.Provider value={value}>{children}</AppStateContext.Provider>
+  const closeIncomingCall = useCallback((callId) => {
+    setIncomingCall((current) => current?.id === callId ? null : current)
+  }, [])
+  const updateIncomingCall = useCallback((call) => {
+    setIncomingCall((current) => current?.id === call.id ? call : current)
+  }, [])
+  const activeIncomingCall =
+    isAuthenticated && incomingCall?.receiver?.id === user?.id
+      ? incomingCall
+      : null
+
+  return (
+    <AppStateContext.Provider value={value}>
+      {children}
+      {activeIncomingCall && (
+        <Suspense fallback={null}>
+          <CallPanel
+            call={activeIncomingCall}
+            currentUserId={user.id}
+            onClose={() => closeIncomingCall(activeIncomingCall.id)}
+            onCallUpdate={updateIncomingCall}
+          />
+        </Suspense>
+      )}
+    </AppStateContext.Provider>
+  )
 }

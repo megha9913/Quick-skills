@@ -7,6 +7,10 @@ const callSchema = new mongoose.Schema(
       ref: 'Exchange',
       required: true,
     },
+    conversationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Exchange',
+    },
     callerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -30,13 +34,25 @@ const callSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['ringing', 'accepted', 'rejected', 'ended', 'missed', 'failed'],
+      enum: [
+        'ringing',
+        'accepted',
+        'rejected',
+        'cancelled',
+        'ended',
+        'missed',
+        'failed',
+      ],
       default: 'ringing',
       required: true,
     },
     ringExpiresAt: { type: Date, required: true },
     acceptedAt: { type: Date },
+    answeredAt: { type: Date },
+    connectedUserIds: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    startedAt: { type: Date },
     endedAt: { type: Date },
+    durationSeconds: { type: Number, min: 0, default: 0 },
     endReason: {
       type: String,
       enum: ['cancelled', 'rejected', 'missed', 'failed', 'ended'],

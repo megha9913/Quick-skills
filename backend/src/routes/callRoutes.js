@@ -6,10 +6,12 @@ import {
   createCallToken,
   endCall,
   failCall,
+  getCallHistory,
   missCall,
   rejectCall,
 } from '../controllers/callController.js'
 import { authenticate } from '../middleware/authenticate.js'
+import { livekitWebhook } from '../controllers/livekitWebhookController.js'
 import {
   rejectUnknownFields,
   validateRequest,
@@ -17,8 +19,13 @@ import {
 
 const router = Router()
 
+router.post('/livekit-webhook', livekitWebhook)
+
 const callIdValidation = [
   param('id').isMongoId().withMessage('Invalid call ID'),
+]
+const exchangeIdValidation = [
+  param('exchangeId').isMongoId().withMessage('Invalid exchange ID'),
 ]
 
 const createValidation = [
@@ -43,6 +50,13 @@ router.post(
   createValidation,
   validateRequest,
   createCall,
+)
+router.get(
+  '/exchange/:exchangeId',
+  authenticate,
+  exchangeIdValidation,
+  validateRequest,
+  getCallHistory,
 )
 router.post(
   '/:id/accept',

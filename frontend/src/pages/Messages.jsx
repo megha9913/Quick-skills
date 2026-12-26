@@ -1,11 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FileText, Phone, Search, Send, Video } from 'lucide-react'
+import {
+  FileText,
+  Phone,
+  PhoneIncoming,
+  PhoneMissed,
+  PhoneOutgoing,
+  Search,
+  Send,
+  Video,
+} from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../useAuth'
 import { useAppState } from '../useAppState'
 import Avatar from '../components/Avatar'
 import { getApiErrorMessage } from '../services/apiClient'
-import { createCall } from '../services/callService'
+import { createCall, getCallHistory } from '../services/callService'
 import {
   getConversations,
   getExchangeMessages,
@@ -26,6 +35,14 @@ export default function Messages() {
     messages: [],
   })
   const [messageErrorState, setMessageErrorState] = useState({
+    exchangeId: null,
+    message: '',
+  })
+  const [callState, setCallState] = useState({
+    exchangeId: null,
+    calls: [],
+  })
+  const [callHistoryErrorState, setCallHistoryErrorState] = useState({
     exchangeId: null,
     message: '',
   })
@@ -54,8 +71,11 @@ export default function Messages() {
       ? selectedExchangeId
       : conversations[0]?.exchangeId || null
   const activeIdRef = useRef(activeId)
-  const messages =
-    messageState.exchangeId === activeId ? messageState.messages : []
+  const messages = useMemo(
+    () =>
+      messageState.exchangeId === activeId ? messageState.messages : [],
+    [activeId, messageState],
+  )
   const messagesError =
     messageErrorState.exchangeId === activeId
       ? messageErrorState.message
@@ -64,6 +84,14 @@ export default function Messages() {
     Boolean(activeId) &&
     messageState.exchangeId !== activeId &&
     !messagesError
+  const calls = useMemo(
+    () => (callState.exchangeId === activeId ? callState.calls : []),
+    [activeId, callState],
+  )
+  const callHistoryError =
+    callHistoryErrorState.exchangeId === activeId
+      ? callHistoryErrorState.message
+      : ''
 
   useEffect(() => {
     activeIdRef.current = activeId
@@ -106,9 +134,23 @@ export default function Messages() {
   useEffect(() => {
     const handleCall = (event) => {
       const incoming = event.detail
+      const exchangeId = incoming.conversationId || incoming.exchangeId
+      if (activeIdRef.current === exchangeId) {
+        setCallState((current) => ({
+          exchangeId,
+          calls: upsertCall(
+            current.exchangeId === exchangeId ? current.calls : [],
+            incoming,
+          ),
+        }))
+      }
+
       if (closedCallIdsRef.current.has(incoming.id)) return
 
       const current = currentCallRef.current
+      if (incoming.caller?.id !== user.id && current?.id !== incoming.id) {
+        return
+      }
       if (current && current.id !== incoming.id) return
 
       currentCallRef.current = incoming
@@ -117,11 +159,21 @@ export default function Messages() {
 
     window.addEventListener('quickskills:call', handleCall)
     return () => window.removeEventListener('quickskills:call', handleCall)
-  }, [])
+  }, [user.id])
 
   const updateCurrentCall = useCallback((call) => {
     currentCallRef.current = call
     setCurrentCall(call)
+    const exchangeId = call.conversationId || call.exchangeId
+    if (activeIdRef.current === exchangeId) {
+      setCallState((current) => ({
+        exchangeId,
+        calls: upsertCall(
+          current.exchangeId === exchangeId ? current.calls : [],
+          call,
+        ),
+      }))
+    }
   }, [])
 
   useEffect(() => {
@@ -174,6 +226,54 @@ export default function Messages() {
     return () => controller.abort()
   }, [activeId, messageReloadKey])
 
+  useEffect(() => {
+    if (!activeId) return undefined
+
+    const controller = new AbortController()
+
+    async function loadCallHistory() {
+      try {
+        const data = await getCallHistory(activeId, controller.signal)
+        if (!controller.signal.aborted && activeIdRef.current === activeId) {
+          setCallState((current) => {
+            const latestById = new Map(
+              current.exchangeId === activeId
+                ? current.calls.map((call) => [call.id, call])
+                : [],
+            )
+            for (const call of data) {
+              const latest = latestById.get(call.id)
+              if (
+                !latest ||
+                new Date(call.updatedAt) >= new Date(latest.updatedAt)
+              ) {
+                latestById.set(call.id, call)
+              }
+            }
+            return {
+              exchangeId: activeId,
+              calls: [...latestById.values()].sort(compareTimelineItems),
+            }
+          })
+        }
+      } catch (error) {
+        if (
+          error.code !== 'ERR_CANCELED' &&
+          !controller.signal.aborted &&
+          activeIdRef.current === activeId
+        ) {
+          setCallHistoryErrorState({
+            exchangeId: activeId,
+            message: getApiErrorMessage(error),
+          })
+        }
+      }
+    }
+
+    loadCallHistory()
+    return () => controller.abort()
+  }, [activeId])
+
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
     return conversations.filter((conversation) => {
@@ -187,6 +287,14 @@ export default function Messages() {
     (conversation) => conversation.exchangeId === activeId,
   )
   const other = active ? getOtherParticipant(active, user.id) : null
+  const timeline = useMemo(
+    () =>
+      [
+        ...messages.map((message) => ({ ...message, itemType: 'message' })),
+        ...calls.map((call) => ({ ...call, itemType: 'call' })),
+      ].sort(compareTimelineItems),
+    [calls, messages],
+  )
 
   const selectConversation = (exchangeId) => {
     setSelectedExchangeId(exchangeId)
@@ -419,6 +527,11 @@ export default function Messages() {
             )}
 
             <div className="flex-1 space-y-4 overflow-y-auto bg-surface-subtle p-6">
+              {callHistoryError && (
+                <p role="alert" className="text-sm text-error">
+                  Call history could not be loaded: {callHistoryError}
+                </p>
+              )}
               {messagesLoading && (
                 <p className="text-sm text-on-surface-variant">
                   Loading messages...
@@ -446,7 +559,7 @@ export default function Messages() {
 
               {!messagesLoading &&
                 !messagesError &&
-                messages.length === 0 && (
+                timeline.length === 0 && (
                   <p className="text-sm text-on-surface-variant">
                     No messages yet. Start the conversation below.
                   </p>
@@ -454,12 +567,20 @@ export default function Messages() {
 
               {!messagesLoading &&
                 !messagesError &&
-                messages.map((item) => (
-                  <MessageBubble
-                    key={item.id}
-                    message={item}
-                    isCurrentUser={item.sender.id === user.id}
-                  />
+                timeline.map((item) => (
+                  item.itemType === 'call' ? (
+                    <CallHistoryEntry
+                      key={`call-${item.id}`}
+                      call={item}
+                      currentUserId={user.id}
+                    />
+                  ) : (
+                    <MessageBubble
+                      key={`message-${item.id}`}
+                      message={item}
+                      isCurrentUser={item.sender.id === user.id}
+                    />
+                  )
                 ))}
             </div>
 
@@ -556,6 +677,87 @@ function MessageBubble({ message, isCurrentUser }) {
       </div>
     </div>
   )
+}
+
+function CallHistoryEntry({ call, currentUserId }) {
+  const outgoing = call.caller.id === currentUserId
+  const video = call.type === 'video'
+  const directionIcon = outgoing
+    ? <PhoneOutgoing size={16} />
+    : <PhoneIncoming size={16} />
+  let label = `${video ? 'Video' : 'Audio'} call`
+  let missed = false
+
+  if (call.status === 'missed') {
+    label = `Missed ${video ? 'video' : 'audio'} call`
+    missed = true
+  } else if (call.status === 'rejected') {
+    label += ' · Declined'
+  } else if (call.status === 'cancelled') {
+    label += ' · Cancelled'
+  } else if (call.status === 'ended' && call.startedAt) {
+    label += ` · ${formatCallDuration(call.durationSeconds)}`
+  } else if (call.status === 'ringing') {
+    label = `${outgoing ? 'Outgoing' : 'Incoming'} ${video ? 'video' : 'audio'} call · Ringing`
+  } else if (call.status === 'accepted') {
+    label += ' · Connecting'
+  } else if (call.status === 'failed') {
+    label += ' · Failed'
+  } else if (call.status === 'ended') {
+    label += ' · Ended'
+  }
+
+  const Icon = missed ? PhoneMissed : video ? Video : null
+
+  return (
+    <div className={`flex ${outgoing ? 'justify-end' : 'justify-start'}`}>
+      <div
+        className={`flex max-w-[75%] items-center gap-3 rounded-lg border px-4 py-3 ${
+          missed
+            ? 'border-error/30 bg-error-container text-on-error-container'
+            : 'border-outline-variant bg-surface text-on-surface'
+        }`}
+      >
+        <span
+          aria-hidden="true"
+          className={missed ? 'text-error' : 'text-primary'}
+        >
+          {Icon ? <Icon size={20} /> : directionIcon}
+        </span>
+        <span>
+          <span className="block text-sm font-medium">{label}</span>
+          <span className="mt-1 block text-[10px] opacity-70">
+            {formatMessageTime(call.createdAt)}
+          </span>
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function upsertCall(calls, call) {
+  return [
+    ...calls.filter((item) => item.id !== call.id),
+    call,
+  ].sort(compareTimelineItems)
+}
+
+function compareTimelineItems(left, right) {
+  return (
+    new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime() ||
+    left.id.localeCompare(right.id)
+  )
+}
+
+function formatCallDuration(value) {
+  const totalSeconds = Math.max(0, Math.floor(Number(value) || 0))
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  const twoDigits = (part) => part.toString().padStart(2, '0')
+  return hours
+    ? `${twoDigits(hours)}:${twoDigits(minutes)}:${twoDigits(seconds)}`
+    : `${twoDigits(minutes)}:${twoDigits(seconds)}`
 }
 
 function formatMessageTime(value) {

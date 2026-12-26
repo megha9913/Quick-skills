@@ -64,7 +64,13 @@ app.use(
           },
   }),
 )
-app.use(express.json())
+app.use(
+  express.json({
+    verify: (request, _response, buffer) => {
+      request.rawBody = buffer.toString()
+    },
+  }),
+)
 const uploadDirectory = path.resolve(
   process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'),
 )

@@ -37,3 +37,10 @@ export async function createCallToken(callId) {
     livekitUrl: response.data.livekitUrl,
   }
 }
+
+export async function getCallHistory(exchangeId, signal) {
+  const response = await apiClient.get(`/calls/exchange/${exchangeId}`, {
+    signal,
+  })
+  return response.data.calls
+}

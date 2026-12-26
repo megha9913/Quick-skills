@@ -1,7 +1,9 @@
 import 'dotenv/config'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { after, before, test } from 'node:test'
 import { createServer } from 'node:http'
+import jwt from 'jsonwebtoken'
 import mongoose from 'mongoose'
 import { io as createSocketClient } from 'socket.io-client'
 import { TokenVerifier } from 'livekit-server-sdk'
@@ -15,6 +17,7 @@ import Notification from '../src/models/Notification.js'
 import Skill from '../src/models/Skill.js'
 import User from '../src/models/User.js'
 import UserSkill from '../src/models/UserSkill.js'
+import { expireRingingCalls } from '../src/services/callLifecycle.js'
 
 let server
 let io
@@ -62,17 +65,34 @@ async function addSkill(token, label, type) {
   return result.body.skill.skillId
 }
 
-async function connectSocket(token) {
+async function connectSocket(token, onSocket) {
   const socket = createSocketClient(baseUrl, {
     auth: { token },
     transports: ['websocket'],
     reconnection: false,
   })
+  onSocket?.(socket)
   await new Promise((resolve, reject) => {
     socket.once('connect', resolve)
     socket.once('connect_error', reject)
   })
   return socket
+}
+
+async function sendLiveKitWebhook(event, signatureSecret = 'test-livekit-api-secret') {
+  const rawBody = JSON.stringify(event)
+  const signature = jwt.sign(
+    {
+      sha256: createHash('sha256').update(rawBody).digest('base64'),
+    },
+    signatureSecret,
+    { issuer: 'test-livekit-api-key', expiresIn: 300 },
+  )
+  return api('/api/calls/livekit-webhook', {
+    method: 'POST',
+    body: rawBody,
+    headers: { authorization: signature },
+  })
 }
 
 before(async () => {
@@ -156,7 +176,12 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   const exchangeId = acceptRequest.body.exchange.id
 
   const callerSocket = await connectSocket(studentA.token)
-  const receiverSocket = await connectSocket(studentB.token)
+  let receiverSocket = await connectSocket(studentB.token)
+  const unrelatedSocket = await connectSocket(unrelated.token)
+  let unrelatedIncomingCall = null
+  unrelatedSocket.on('call:incoming', (call) => {
+    unrelatedIncomingCall = call
+  })
 
   const unauthenticated = await api('/api/calls', {
     method: 'POST',
@@ -205,6 +230,8 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(firstCall.body.call.receiver.id, studentB.user.id)
   assert.match(firstCall.body.call.roomName, /^quickskill-call-/)
   assert.equal((await incoming).id, firstCall.body.call.id)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  assert.equal(unrelatedIncomingCall, null)
 
   const duplicateCall = await api('/api/calls', {
     method: 'POST',
@@ -241,6 +268,25 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(acceptCall.status, 200)
   assert.equal(acceptCall.body.call.status, 'accepted')
   assert.equal((await accepted).id, firstCall.body.call.id)
+  assert.ok(acceptCall.body.call.answeredAt)
+
+  const authorizedHistory = await api(
+    `/api/calls/exchange/${exchangeId}`,
+    { token: studentB.token },
+  )
+  assert.equal(authorizedHistory.status, 200)
+  assert.equal(authorizedHistory.body.calls.length, 1)
+  assert.equal(
+    authorizedHistory.body.calls[0].conversationId,
+    exchangeId,
+  )
+  assert.equal(authorizedHistory.body.calls[0].status, 'accepted')
+
+  const unauthorizedHistory = await api(
+    `/api/calls/exchange/${exchangeId}`,
+    { token: unrelated.token },
+  )
+  assert.equal(unauthorizedHistory.status, 403)
 
   const callerToken = await api(
     `/api/calls/${firstCall.body.call.id}/token`,
@@ -265,6 +311,16 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(receiverToken.status, 200)
   assert.equal(receiverToken.body.participantIdentity, studentB.user.id)
 
+  await Call.updateOne(
+    { _id: firstCall.body.call.id },
+    {
+      $set: {
+        startedAt: new Date(Date.now() - 5200),
+        connectedUserIds: [studentA.user.id, studentB.user.id],
+      },
+    },
+  )
+
   const unauthorizedToken = await api(
     `/api/calls/${firstCall.body.call.id}/token`,
     { method: 'POST', token: unrelated.token },
@@ -284,6 +340,7 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(endFirstCall.status, 200)
   assert.equal(endFirstCall.body.call.status, 'ended')
   assert.equal(endFirstCall.body.call.endReason, 'ended')
+  assert.ok(endFirstCall.body.call.durationSeconds >= 5)
   assert.equal((await callerEnded).status, 'ended')
   assert.equal((await receiverEnded).status, 'ended')
 
@@ -308,6 +365,33 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(rejectResult.status, 200)
   assert.equal(rejectResult.body.call.status, 'rejected')
   assert.equal((await rejected).endReason, 'rejected')
+
+  receiverSocket.disconnect()
+  const cancelledCall = await api('/api/calls', {
+    method: 'POST',
+    token: studentA.token,
+    body: JSON.stringify({ exchangeId, type: 'voice' }),
+  })
+  assert.equal(cancelledCall.status, 201)
+
+  let restoredIncoming
+  receiverSocket = await connectSocket(studentB.token, (socket) => {
+    restoredIncoming = new Promise((resolve) =>
+      socket.once('call:incoming', resolve),
+    )
+  })
+  assert.equal((await restoredIncoming).id, cancelledCall.body.call.id)
+
+  const cancelledEvent = new Promise((resolve) =>
+    receiverSocket.once('call:cancelled', resolve),
+  )
+  const cancelResult = await api(
+    `/api/calls/${cancelledCall.body.call.id}/end`,
+    { method: 'POST', token: studentA.token },
+  )
+  assert.equal(cancelResult.status, 200)
+  assert.equal(cancelResult.body.call.status, 'cancelled')
+  assert.equal((await cancelledEvent).endReason, 'cancelled')
 
   const missedIncoming = new Promise((resolve) =>
     receiverSocket.once('call:incoming', resolve),
@@ -338,6 +422,39 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(missResult.body.call.status, 'missed')
   assert.equal((await missedEvent).endReason, 'missed')
   assert.equal((await missedNotification).type, 'call_missed')
+
+  const offlineMissedCall = await api('/api/calls', {
+    method: 'POST',
+    token: studentA.token,
+    body: JSON.stringify({ exchangeId, type: 'video' }),
+  })
+  assert.equal(offlineMissedCall.status, 201)
+  await Call.updateOne(
+    { _id: offlineMissedCall.body.call.id },
+    { $set: { ringExpiresAt: new Date(Date.now() - 1000) } },
+  )
+  await expireRingingCalls(io)
+  const offlineHistory = await api(
+    `/api/calls/exchange/${exchangeId}`,
+    { token: studentB.token },
+  )
+  const offlineHistoryCall = offlineHistory.body.calls.find(
+    (item) => item.id === offlineMissedCall.body.call.id,
+  )
+  assert.equal(offlineHistoryCall.status, 'missed')
+  assert.ok(offlineHistoryCall.endedAt)
+  const missedNotificationCount = await Notification.countDocuments({
+    userId: studentB.user.id,
+    type: 'call_missed',
+  })
+  await expireRingingCalls(io)
+  assert.equal(
+    await Notification.countDocuments({
+      userId: studentB.user.id,
+      type: 'call_missed',
+    }),
+    missedNotificationCount,
+  )
 
   const failedIncoming = new Promise((resolve) =>
     receiverSocket.once('call:incoming', resolve),
@@ -371,6 +488,52 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   assert.equal(failResult.body.call.status, 'failed')
   assert.equal((await failedEvent).endReason, 'failed')
 
+  const webhookCall = await api('/api/calls', {
+    method: 'POST',
+    token: studentA.token,
+    body: JSON.stringify({ exchangeId, type: 'video' }),
+  })
+  assert.equal(webhookCall.status, 201)
+  const webhookCallId = webhookCall.body.call.id
+  const webhookAccept = await api(`/api/calls/${webhookCallId}/accept`, {
+    method: 'POST',
+    token: studentB.token,
+  })
+  assert.equal(webhookAccept.status, 200)
+
+  const invalidSignature = await sendLiveKitWebhook(
+    {
+      event: 'participant_joined',
+      room: { name: webhookCall.body.call.roomName },
+      participant: { identity: studentA.user.id },
+    },
+    'incorrect-webhook-secret',
+  )
+  assert.equal(invalidSignature.status, 401)
+
+  for (const identity of [studentA.user.id, studentB.user.id]) {
+    const joined = await sendLiveKitWebhook({
+      event: 'participant_joined',
+      room: { name: webhookCall.body.call.roomName },
+      participant: { identity },
+    })
+    assert.equal(joined.status, 200)
+  }
+  let connectedCall = await Call.findById(webhookCallId)
+  assert.ok(connectedCall.startedAt)
+  assert.equal(connectedCall.connectedUserIds.length, 2)
+  await new Promise((resolve) => setTimeout(resolve, 1100))
+
+  const left = await sendLiveKitWebhook({
+    event: 'participant_left',
+    room: { name: webhookCall.body.call.roomName },
+    participant: { identity: studentB.user.id },
+  })
+  assert.equal(left.status, 200)
+  connectedCall = await Call.findById(webhookCallId)
+  assert.equal(connectedCall.status, 'ended')
+  assert.ok(connectedCall.durationSeconds >= 1)
+
   const invalidCallId = await api('/api/calls/not-an-object-id/accept', {
     method: 'POST',
     token: studentB.token,
@@ -379,4 +542,5 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
 
   callerSocket.disconnect()
   receiverSocket.disconnect()
+  unrelatedSocket.disconnect()
 })

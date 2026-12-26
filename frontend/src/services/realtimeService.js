@@ -10,6 +10,7 @@ export function createRealtimeConnection() {
   const socketPath = apiUrl.pathname.replace(/\/api\/?$/, '') || '/'
 
   return io(apiUrl.origin, {
+    autoConnect: false,
     auth: { token },
     path: socketPath === '/'
       ? '/socket.io'

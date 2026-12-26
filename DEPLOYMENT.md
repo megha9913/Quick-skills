@@ -14,7 +14,9 @@ runtime configuration.
 - The backend is an Express application. Start it from `backend/` with
   `npm start`.
 - The backend reads `PORT`, `MONGODB_URI`, `MONGODB_DATABASE`, `JWT_SECRET`,
-  `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `UPLOAD_DIR`, and `UPLOAD_PUBLIC_URL`.
+  `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `UPLOAD_DIR`, `UPLOAD_PUBLIC_URL`,
+  `CALL_RING_TIMEOUT_SECONDS`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and
+  `LIVEKIT_API_SECRET`.
 - The frontend reads `VITE_API_BASE_URL` at build time. Variables with
   the `VITE_` prefix are included in browser-delivered code and must not
   contain secrets.
@@ -30,6 +32,19 @@ runtime configuration.
 - Browser requests are restricted to the exact comma-separated origins
   configured in `CORS_ORIGIN`. Replace the local origins in
   `backend/.env.example` with the approved frontend origin(s).
+- The backend Socket.IO server uses the same approved origins. Include the
+  exact Vercel production origin (and any approved preview origins) in
+  Railway's `CORS_ORIGIN`; the API and Socket.IO handshake both require it.
+- Vercel must build the frontend with `VITE_API_BASE_URL` set to the Railway
+  HTTPS API base ending in `/api`. The Vercel catch-all rewrite serves the SPA
+  for unknown paths and is not an API proxy, so the frontend's `/api` fallback
+  must not be used in production.
+- LiveKit's `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` are
+  backend-only Railway variables. Configure LiveKit to send signed webhooks to
+  `https://<railway-domain>/api/calls/livekit-webhook`; call duration and
+  unexpected disconnects depend on the `participant_joined`, `participant_left`,
+  `participant_connection_aborted`, and `room_finished` events reaching this
+  endpoint.
 
 ## Required environment configuration
 
@@ -46,6 +61,10 @@ and environment-variable facility. Do not commit production values.
 | `JWT_SECRET` | Provide a strong, unique production secret. Never reuse a test or development value. |
 | `JWT_EXPIRES_IN` | Choose and document the approved token lifetime. |
 | `CORS_ORIGIN` | List only the approved production frontend origin(s), without local development origins. |
+| `CALL_RING_TIMEOUT_SECONDS` | Positive integer ringing timeout; defaults to 30 seconds. |
+| `LIVEKIT_URL` | LiveKit WebSocket URL (`wss://` in production). |
+| `LIVEKIT_API_KEY` | Backend-only LiveKit API key. |
+| `LIVEKIT_API_SECRET` | Backend-only LiveKit API secret. |
 | `UPLOAD_DIR` | Persistent writable profile-photo storage directory. Use a persistent volume in hosted environments. |
 | `UPLOAD_PUBLIC_URL` | Public origin/base used to construct uploaded-photo URLs. Leave blank for same-origin `/uploads` URLs. |
 

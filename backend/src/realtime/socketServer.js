@@ -1,7 +1,9 @@
 import { Server } from 'socket.io'
 import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
+import Call from '../models/Call.js'
 import { getJwtConfig } from '../config/auth.js'
+import { formatCall } from '../controllers/callController.js'
 import {
   authTokenRoom,
   hashAuthToken,
@@ -11,10 +13,15 @@ import {
 const userRoom = (userId) => `user:${userId}`
 
 export function createSocketServer(httpServer) {
-  const allowedOrigins = (process.env.CORS_ORIGIN || '')
-    .split(',')
-    .map((origin) => origin.trim())
-    .filter(Boolean)
+  const allowedOrigins = [
+    ...new Set([
+      'https://quickskills.vercel.app',
+      ...(process.env.CORS_ORIGIN || '')
+        .split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean),
+    ]),
+  ]
 
   const io = new Server(httpServer, {
     cors: {
@@ -74,6 +81,30 @@ export function createSocketServer(httpServer) {
   io.on('connection', (socket) => {
     socket.join(userRoom(socket.data.userId))
     socket.join(authTokenRoom(socket.data.tokenHash))
+
+    Call.find({
+      receiverId: socket.data.userId,
+      status: 'ringing',
+      ringExpiresAt: { $gt: new Date() },
+    })
+      .populate([
+        {
+          path: 'callerId',
+          select: 'name profileImage location college about languages availability createdAt updatedAt',
+        },
+        {
+          path: 'receiverId',
+          select: 'name profileImage location college about languages availability createdAt updatedAt',
+        },
+      ])
+      .then((calls) => {
+        for (const call of calls) {
+          socket.emit('call:incoming', formatCall(call))
+        }
+      })
+      .catch((error) => {
+        console.error('Unable to restore pending incoming calls:', error)
+      })
   })
 
   return io

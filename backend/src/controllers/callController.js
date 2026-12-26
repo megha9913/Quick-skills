@@ -30,10 +30,11 @@ function callPopulation() {
   ]
 }
 
-function formatCall(call) {
+export function formatCall(call) {
   return {
     id: call._id.toString(),
     exchangeId: call.exchangeId.toString(),
+    conversationId: (call.conversationId || call.exchangeId).toString(),
     caller: safeProfile(call.callerId),
     receiver: safeProfile(call.receiverId),
     type: call.type,
@@ -41,10 +42,34 @@ function formatCall(call) {
     status: call.status,
     ringExpiresAt: call.ringExpiresAt,
     acceptedAt: call.acceptedAt,
+    answeredAt: call.answeredAt || call.acceptedAt,
+    startedAt: call.startedAt,
     endedAt: call.endedAt,
+    durationSeconds: call.durationSeconds || 0,
     endReason: call.endReason,
     createdAt: call.createdAt,
     updatedAt: call.updatedAt,
+  }
+}
+
+export async function getCallHistory(request, response, next) {
+  try {
+    await findAuthorizedExchange(request.params.exchangeId, request.userId)
+    const calls = await Call.find({
+      $or: [
+        { exchangeId: request.params.exchangeId },
+        { conversationId: request.params.exchangeId },
+      ],
+    })
+      .populate(callPopulation())
+      .sort({ createdAt: 1, _id: 1 })
+
+    response.status(200).json({
+      success: true,
+      calls: calls.map(formatCall),
+    })
+  } catch (error) {
+    next(error)
   }
 }
 
@@ -146,6 +171,43 @@ function saveAndFormat(call) {
     .then(() => formatCall(call))
 }
 
+async function transitionToMissed(callId, io) {
+  const now = new Date()
+  const call = await Call.findOneAndUpdate(
+    {
+      _id: callId,
+      status: 'ringing',
+      ringExpiresAt: { $lte: now },
+    },
+    {
+      $set: {
+        status: 'missed',
+        endedAt: now,
+        endReason: 'missed',
+        durationSeconds: 0,
+      },
+    },
+    { returnDocument: 'after' },
+  ).populate(callPopulation())
+  if (!call) return null
+
+  const formattedCall = formatCall(call)
+  const notification = await createNotification({
+    userId: call.receiverId._id,
+    title: `Missed ${call.type} call`,
+    message: `You missed a ${call.type} call from ${call.callerId.name}.`,
+    type: 'call_missed',
+  })
+  emitNotification(io, notification)
+  emitCallEvent(
+    io,
+    [call.callerId._id, call.receiverId._id],
+    'call:missed',
+    formattedCall,
+  )
+  return formattedCall
+}
+
 export async function createCall(request, response, next) {
   try {
     const exchange = await findAuthorizedExchange(
@@ -172,6 +234,7 @@ export async function createCall(request, response, next) {
     const call = await Call.create({
       _id: callId,
       exchangeId: exchange._id,
+      conversationId: exchange._id,
       callerId: request.userId,
       receiverId: receiver._id,
       type: request.body.type,
@@ -212,21 +275,13 @@ export async function acceptCall(request, response, next) {
     assertStatus(call, ['ringing'])
 
     if (call.ringExpiresAt <= new Date()) {
-      call.status = 'missed'
-      call.endedAt = new Date()
-      call.endReason = 'missed'
-      const formattedCall = await saveAndFormat(call)
-      emitCallEvent(
-        request.app.get('io'),
-        [call.callerId._id, call.receiverId._id],
-        'call:missed',
-        formattedCall,
-      )
+      await transitionToMissed(call._id, request.app.get('io'))
       throw createHttpError(409, 'Call has expired')
     }
 
     call.status = 'accepted'
     call.acceptedAt = new Date()
+    call.answeredAt = call.acceptedAt
     const formattedCall = await saveAndFormat(call)
 
     emitCallEvent(
@@ -281,16 +336,19 @@ export async function endCall(request, response, next) {
 
     const isCaller = call.callerId._id.toString() === request.userId.toString()
     const previousStatus = call.status
-    call.status = 'ended'
     call.endedAt = new Date()
-    call.endReason =
+    call.status =
       previousStatus === 'ringing' && isCaller ? 'cancelled' : 'ended'
+    call.endReason = call.status
+    call.durationSeconds = call.startedAt
+      ? Math.max(0, Math.floor((call.endedAt - call.startedAt) / 1000))
+      : 0
     const formattedCall = await saveAndFormat(call)
 
     emitCallEvent(
       request.app.get('io'),
       [call.callerId._id, call.receiverId._id],
-      'call:ended',
+      call.status === 'cancelled' ? 'call:cancelled' : 'call:ended',
       formattedCall,
     )
 
@@ -306,31 +364,24 @@ export async function endCall(request, response, next) {
 
 export async function missCall(request, response, next) {
   try {
-    const call = await findAuthorizedCall(request.params.id, request.userId)
-    assertCaller(call, request.userId)
-    assertStatus(call, ['ringing'])
+    const existingCall = await findAuthorizedCall(
+      request.params.id,
+      request.userId,
+    )
+    assertCaller(existingCall, request.userId)
+    assertStatus(existingCall, ['ringing'])
 
-    if (call.ringExpiresAt > new Date()) {
+    if (existingCall.ringExpiresAt > new Date()) {
       throw createHttpError(409, 'Call is still ringing')
     }
 
-    call.status = 'missed'
-    call.endedAt = new Date()
-    call.endReason = 'missed'
-    const formattedCall = await saveAndFormat(call)
-    const notification = await createNotification({
-      userId: call.receiverId._id,
-      title: `Missed ${call.type} call`,
-      message: `You missed a ${call.type} call from ${call.callerId.name}.`,
-      type: 'call_missed',
-    })
-    emitNotification(request.app.get('io'), notification)
-    emitCallEvent(
+    const formattedCall = await transitionToMissed(
+      existingCall._id,
       request.app.get('io'),
-      [call.callerId._id, call.receiverId._id],
-      'call:missed',
-      formattedCall,
     )
+    if (!formattedCall) {
+      throw createHttpError(409, 'Call has already ended')
+    }
 
     response.status(200).json({
       success: true,
@@ -350,6 +401,9 @@ export async function failCall(request, response, next) {
     call.status = 'failed'
     call.endedAt = new Date()
     call.endReason = 'failed'
+    call.durationSeconds = call.startedAt
+      ? Math.max(0, Math.floor((call.endedAt - call.startedAt) / 1000))
+      : 0
     const formattedCall = await saveAndFormat(call)
 
     emitCallEvent(
