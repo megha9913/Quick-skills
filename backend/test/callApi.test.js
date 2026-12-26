@@ -310,6 +310,13 @@ test('call APIs enforce exchange authorization, transitions, events, and tokens'
   )
   assert.equal(receiverToken.status, 200)
   assert.equal(receiverToken.body.participantIdentity, studentB.user.id)
+  const receiverClaims = await new TokenVerifier(
+    'test-livekit-api-key',
+    'test-livekit-api-secret',
+  ).verify(receiverToken.body.token)
+  assert.equal(receiverClaims.sub, studentB.user.id)
+  assert.equal(receiverClaims.video.room, firstCall.body.call.roomName)
+  assert.notEqual(receiverClaims.sub, callerClaims.sub)
 
   await Call.updateOne(
     { _id: firstCall.body.call.id },

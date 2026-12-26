@@ -134,21 +134,42 @@ export default function CallPanel({
         handleParticipantDisconnected,
       )
       room.on(RoomEvent.Reconnecting, () => {
+        console.warn('LiveKit call reconnecting', { callId })
         setCallStatus('reconnecting')
       })
       room.on(RoomEvent.Reconnected, () => {
+        console.info('LiveKit call reconnected', { callId })
         setCallStatus('connected')
         setRemoteJoined(room.remoteParticipants.size > 0)
         refreshTracks()
       })
-      room.on(RoomEvent.Disconnected, () => {
+      room.on(RoomEvent.Disconnected, (reason) => {
         if (roomRef.current !== room) return
         roomRef.current = null
         setTracks([])
         setRemoteJoined(false)
         connectionInProgressRef.current = false
+        console.warn('LiveKit call disconnected', { callId, reason })
+        if (attempt + 1 >= MAX_CONNECTION_ATTEMPTS) {
+          setCallStatus('failed')
+          setError('LiveKit disconnected after repeated connection attempts.')
+          if (!isSessionCall) {
+            markCallFailed(callId).catch((failureError) => {
+              logCallError(
+                'Unable to mark disconnected call as failed',
+                callId,
+                failureError,
+              )
+            })
+          }
+          return
+        }
+
         setCallStatus('reconnecting')
-        connectToRoomRef.current?.(callId, 0, true)
+        retryTimerRef.current = window.setTimeout(
+          () => connectToRoomRef.current?.(callId, attempt + 1, true),
+          RETRY_DELAY_MS * (attempt + 1),
+        )
       })
 
       await room.connect(livekitUrl, token)
@@ -165,6 +186,7 @@ export default function CallPanel({
       const wasSuperseded = Boolean(room) && roomRef.current !== room
       await cleanupRoom(room)
       if (wasSuperseded) return
+      logCallError('LiveKit call connection attempt failed', callId, connectionError)
 
       if (
         attempt + 1 < MAX_CONNECTION_ATTEMPTS &&
@@ -181,11 +203,13 @@ export default function CallPanel({
       setCallStatus('failed')
       setError(getPermissionError(connectionError))
       if (!isSessionCall) {
-        try {
-          await markCallFailed(callId)
-        } catch {
-          // The call state is already shown locally if the failure API is unavailable.
-        }
+        await markCallFailed(callId).catch((failureError) => {
+          logCallError(
+            'Unable to mark failed call in backend',
+            callId,
+            failureError,
+          )
+        })
       }
     }
   }, [call.type, cleanupRoom, isSessionCall, refreshTracks])
@@ -576,4 +600,17 @@ function isPermissionError(error) {
     'NotFoundError',
     'DevicesNotFoundError',
   ].includes(error?.name)
+}
+
+function logCallError(event, callId, error) {
+  const message = String(error?.response?.data?.message || error?.message || '')
+    .replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]')
+    .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[redacted]')
+
+  console.error(event, {
+    callId,
+    errorName: error?.name || 'Error',
+    statusCode: error?.response?.status,
+    message,
+  })
 }
